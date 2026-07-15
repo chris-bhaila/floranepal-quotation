@@ -43,7 +43,7 @@
             border-radius:1.25rem; box-shadow:0 1px 2px rgba(1,45,29,0.03);
             transition:box-shadow .2s ease, border-color .2s ease, transform .2s ease;
         }
-        a.q-card:hover, .q-card--lift:hover{
+        .q-card:hover, .q-card--lift:hover{
             border-color:var(--moss);
             box-shadow:0 12px 30px -10px rgba(1,45,29,0.15);
             transform:translateY(-2px);
@@ -69,15 +69,65 @@
             background:var(--moss-tint); color:var(--moss-dark);
             border-radius:9999px; font-weight:600;
         }
+
+        /* ── Entrance: cards fade/rise in on load. Callers add an inline
+           animation-delay so a grid of cards staggers instead of popping
+           in all at once — see nurseries/plants/bag templates. ── */
+        @keyframes fn-rise{
+            from{ opacity:0; transform:translateY(14px); }
+            to{ opacity:1; transform:translateY(0); }
+        }
+        .fn-rise{ animation:fn-rise .5s cubic-bezier(.2,.7,.3,1) both; }
+
+        /* ── Value-change feedback: quantity/total numbers pulse when they update. ── */
+        @keyframes fn-pulse{
+            0%{ transform:scale(1); }
+            35%{ transform:scale(1.14); color:var(--moss); }
+            100%{ transform:scale(1); }
+        }
+        .fn-flash{ display:inline-block; animation:fn-pulse .4s ease; }
+
+        /* ── Press feedback + correct cursor on every button, site-wide.
+           Tailwind's Preflight resets <button> cursor to `default`, unlike
+           <a>, which keeps the browser's native pointer cursor for free. ── */
+        button:not(:disabled){
+            cursor:pointer;
+            transition:transform .1s ease;
+        }
+        button:not(:disabled):active{ transform:scale(.95); }
+
+        /* Non-<button> tap targets (bag CTA links) get the same press feedback. */
+        .q-tap{ transition:transform .1s ease; }
+        .q-tap:active{ transform:scale(.96); }
+
+        /* ── Mobile sticky bag bar: slide/fade in instead of snapping via
+           display:none (Tailwind's `.hidden`, which can't be transitioned). ── */
+        #mobile-bag-bar{
+            transition:transform .3s ease, opacity .3s ease;
+        }
+        #mobile-bag-bar.q-bar-hidden{
+            transform:translateY(100%);
+            opacity:0;
+            pointer-events:none;
+        }
+
+        /* Decorative motion only — press feedback and cursor above stay on. */
+        @media (prefers-reduced-motion: reduce){
+            .fn-rise{ animation:none; opacity:1; transform:none; }
+            .q-card:hover, .q-card--lift:hover{ transform:none; }
+            .q-card:hover .q-photo img, .q-card--lift:hover .q-photo img{ transform:none; }
+            #mobile-bag-bar{ transition:opacity .3s ease; }
+            #mobile-bag-bar.q-bar-hidden{ transform:none; }
+        }
     </style>
 </head>
 <body class="min-h-screen pb-20 sm:pb-0">
 
     {{-- ── Top nav ── --}}
     <header class="sticky top-0 z-30" style="background:var(--paper); border-bottom:1px solid var(--line);">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
             <a href="{{ route('home') }}" class="flex items-center gap-2">
-                <img src="{{ asset('images/floranepal_logo_only.png') }}" alt="" width="30" height="30" class="h-[30px] w-[30px]">
+                <img src="{{ asset('images/floranepal_logo_only.png') }}" alt="" width="50" height="50" class="h-[50px] w-[50px]">
                 <span class="q-headline text-lg font-semibold" style="color:var(--moss);">FloraNepal</span>
             </a>
 
@@ -97,7 +147,7 @@
                 <a href="{{ route('bag.index') }}"
                    id="bag-trigger"
                    @unless (request()->routeIs('bag.index')) data-bag-modal-trigger @endunless
-                   class="flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
+                   class="q-tap flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
                    style="background:var(--moss-tint); color:var(--moss-dark);">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                         <path d="M6 8h12l-1 12H7L6 8Z M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -119,9 +169,9 @@
     {{-- ── Mobile sticky bag bar — hidden by default, toggled by JS as the cart changes ── --}}
     @unless (request()->routeIs('bag.index'))
         <div id="mobile-bag-bar"
-             class="fixed inset-x-0 bottom-0 z-30 sm:hidden {{ ($globalCartCount ?? 0) > 0 ? '' : 'hidden' }}"
+             class="fixed inset-x-0 bottom-0 z-30 sm:hidden {{ ($globalCartCount ?? 0) > 0 ? '' : 'q-bar-hidden' }}"
              style="background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(0,0,0,0.06);">
-            <a href="{{ route('bag.index') }}" data-bag-modal-trigger class="flex items-center justify-between px-4 py-3">
+            <a href="{{ route('bag.index') }}" data-bag-modal-trigger class="q-tap flex items-center justify-between px-4 py-3">
                 <span class="text-sm" style="color:var(--ink-soft);">
                     <span id="mobile-bag-count">{{ $globalCartCount ?? 0 }} {{ Str::plural('item', $globalCartCount ?? 0) }}</span>
                     <span id="mobile-bag-total" class="font-semibold" style="color:var(--ink);">· NPR {{ number_format($globalCartTotal ?? 0, 2) }}</span>
@@ -141,7 +191,7 @@
                  style="background:var(--paper); max-height:88vh;"
                  role="dialog" aria-modal="true" aria-label="Your bag">
                 <button type="button" id="bag-modal-close" aria-label="Close bag"
-                        class="sticky top-3 z-10 float-right mr-3 flex h-9 w-9 items-center justify-center rounded-full"
+                        class="sticky top-3 z-10 float-right mr-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full"
                         style="background:var(--surface); color:var(--ink-soft); box-shadow:0 1px 3px rgba(0,0,0,0.1);">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                 </button>
@@ -153,10 +203,21 @@
     </div>
 
     <script>
+        // Restarts the fn-pulse keyframe animation on an element (re-adding a
+        // class already present doesn't restart it, hence the reflow forcing).
+        function fnFlash(el) {
+            if (!el) return;
+            el.classList.remove('fn-flash');
+            void el.offsetWidth;
+            el.classList.add('fn-flash');
+        }
+
         function fnAdjustQty(button, delta) {
-            const input = button.parentElement.querySelector('input[name="quantity"]');
+            const wrap = button.parentElement;
+            const input = wrap.querySelector('input[name="quantity"]');
             const next = Math.max(1, (parseInt(input.value || '1', 10) + delta));
             input.value = next;
+            fnFlash(wrap);
         }
 
         // ── Bag modal ──────────────────────────────────────────────────
@@ -167,17 +228,30 @@
 
             const badge = document.getElementById('bag-badge');
             if (badge) {
-                badge.textContent = count;
+                if (badge.textContent !== String(count)) {
+                    badge.textContent = count;
+                    fnFlash(badge);
+                }
                 badge.classList.toggle('hidden', count <= 0);
             }
 
             const mobileBar = document.getElementById('mobile-bag-bar');
             if (mobileBar) {
-                mobileBar.classList.toggle('hidden', count <= 0);
+                mobileBar.classList.toggle('q-bar-hidden', count <= 0);
+
                 const countEl = document.getElementById('mobile-bag-count');
                 const totalEl = document.getElementById('mobile-bag-total');
-                if (countEl) countEl.textContent = count + ' ' + (count === 1 ? 'item' : 'items');
-                if (totalEl) totalEl.textContent = '· NPR ' + Number(total || 0).toFixed(2);
+                const countText = count + ' ' + (count === 1 ? 'item' : 'items');
+                const totalText = '· NPR ' + Number(total || 0).toFixed(2);
+
+                if (countEl && countEl.textContent !== countText) {
+                    countEl.textContent = countText;
+                    fnFlash(countEl);
+                }
+                if (totalEl && totalEl.textContent !== totalText) {
+                    totalEl.textContent = totalText;
+                    fnFlash(totalEl);
+                }
             }
         }
 
@@ -223,7 +297,7 @@
                 return;
             }
 
-            if (event.target.id === 'bag-modal-close' || event.target.id === 'bag-modal-backdrop') {
+            if (event.target.closest('#bag-modal-close') || event.target.id === 'bag-modal-backdrop') {
                 fnCloseBagModal();
             }
         });

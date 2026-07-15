@@ -3,24 +3,26 @@
 @section('title', 'Home')
 
 @section('content')
-    {{-- Hero --}}
+    {{-- Hero — staggered rise-in on page load, so the landing page greets
+         visitors with motion instead of snapping fully-formed onto screen. --}}
     <div class="flex flex-col items-center px-2 pb-14 pt-6 text-center sm:pb-20">
         <img src="{{ asset('images/floranepal_logo_with_tagline_tp.png') }}"
              alt="FloraNepal — Botanical Marketplace"
-             class="h-auto w-full max-w-[320px] sm:max-w-[380px]">
+             class="fn-rise h-auto w-full max-w-[320px] sm:max-w-[380px]">
 
-        <h1 class="q-headline mt-8 max-w-2xl text-3xl font-semibold sm:text-5xl" style="color:var(--moss);">
+        <h1 class="fn-rise q-headline mt-8 max-w-2xl text-3xl font-semibold sm:text-5xl" style="color:var(--moss); animation-delay: 90ms;">
             Real plants, real nurseries, one simple quote.
         </h1>
-        <p class="mx-auto mt-4 max-w-lg text-sm sm:text-base" style="color:var(--ink-soft);">
+        <p class="fn-rise mx-auto mt-4 max-w-lg text-sm sm:text-base" style="color:var(--ink-soft); animation-delay: 180ms;">
             Browse live inventory from nurseries across Nepal, add what catches your eye to a bag, and walk away with a quote — no account, no commitment.
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div class="fn-rise mt-8 flex flex-wrap items-center justify-center gap-3" style="animation-delay: 270ms;">
             <a href="{{ route('nurseries.index') }}" class="q-btn-primary rounded-full px-7 py-3 text-sm font-semibold">
                 Browse nurseries
             </a>
             <a href="{{ route('bag.index') }}"
+               data-bag-modal-trigger
                class="rounded-full px-7 py-3 text-sm font-semibold transition-colors"
                style="border:1.5px solid var(--moss); color:var(--moss);">
                 View your bag

@@ -61,7 +61,7 @@
     @else
         <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             @foreach ($nursery->plants as $plant)
-                <div class="q-card flex flex-col overflow-hidden">
+                <div class="q-card fn-rise flex flex-col overflow-hidden" style="animation-delay: {{ min($loop->index * 60, 600) }}ms">
                     <a href="{{ route('plants.show', $plant) }}" class="block">
                         @include('partials.plant-photo', ['plant' => $plant, 'wrapClass' => 'aspect-[4/3]', 'iconSize' => 44])
                     </a>

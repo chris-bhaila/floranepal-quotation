@@ -46,7 +46,9 @@
     @else
         <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             @foreach ($nurseries as $nursery)
-                <a href="{{ route('nurseries.show', $nursery) }}" class="q-card block overflow-hidden">
+                <a href="{{ route('nurseries.show', $nursery) }}"
+                   class="q-card fn-rise block overflow-hidden"
+                   style="animation-delay: {{ min($loop->index * 60, 600) }}ms">
                     {{-- Tinted header strip gives each nursery a bit of identity without needing uploaded imagery. --}}
                     <div class="flex items-center gap-3 px-5 py-5" style="background:var(--moss-tint);">
                         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-sm" style="background:var(--surface); color:var(--moss);">

@@ -18,9 +18,9 @@
         <a href="{{ route('nurseries.index') }}" class="font-medium" style="color:var(--sage);">Browse nurseries</a>.
     </p>
 @else
-    <div class="grid gap-8 lg:grid-cols-3 lg:items-start">
+    <div class="flex flex-col gap-8">
         {{-- Items, grouped by nursery so a multi-nursery quote reads clearly. --}}
-        <div class="flex flex-col gap-8 lg:col-span-2">
+        <div class="flex flex-col gap-8">
             @foreach ($cart->items->groupBy('plant.nursery_id') as $nurseryItems)
                 @php $groupNursery = $nurseryItems->first()->plant->nursery @endphp
                 <section>
@@ -34,7 +34,7 @@
 
                     <div class="flex flex-col gap-3">
                         @foreach ($nurseryItems as $item)
-                            <div class="q-card p-4">
+                            <div class="q-card fn-rise p-4" style="animation-delay: {{ min($loop->index * 60, 600) }}ms">
                                 <div class="flex gap-3 sm:gap-4">
                                     <a href="{{ route('plants.show', $item->plant) }}" class="shrink-0">
                                         @include('partials.plant-photo', ['plant' => $item->plant, 'wrapClass' => 'h-16 w-16 shrink-0 rounded-lg', 'iconSize' => 24])
@@ -72,7 +72,7 @@
 
                                             <div class="text-right">
                                                 <p class="text-xs" style="color:var(--ink-soft);">NPR {{ number_format($item->plant->effective_price, 2) }} each</p>
-                                                <p class="font-semibold" style="color:var(--ink);">
+                                                <p class="fn-flash font-semibold" style="color:var(--ink);">
                                                     NPR {{ number_format($item->quantity * $item->plant->effective_price, 2) }}
                                                 </p>
                                             </div>
@@ -87,24 +87,20 @@
         </div>
 
         {{-- Order summary --}}
-        <aside class="lg:sticky lg:top-24">
+        <aside>
             <div class="rounded-[1.5rem] p-6 sm:p-7" style="background:var(--moss-tint);">
                 <h2 class="q-headline text-lg font-semibold" style="color:var(--moss-dark);">Order summary</h2>
                 <div class="mt-4 flex items-center justify-between text-sm" style="color:var(--moss-dark);">
                     <span>{{ $cart->items->sum('quantity') }} {{ Str::plural('item', $cart->items->sum('quantity')) }}</span>
-                    <span>NPR {{ number_format($cart->total(), 2) }}</span>
+                    <span class="fn-flash">NPR {{ number_format($cart->total(), 2) }}</span>
                 </div>
                 <hr class="my-4" style="border-color:rgba(1,45,29,0.15);">
                 <div class="flex items-center justify-between">
                     <span class="text-sm font-medium" style="color:var(--moss-dark);">Estimated total</span>
-                    <span class="q-headline text-2xl font-semibold" style="color:var(--moss-dark);">NPR {{ number_format($cart->total(), 2) }}</span>
+                    <span class="fn-flash q-headline text-2xl font-semibold" style="color:var(--moss-dark);">NPR {{ number_format($cart->total(), 2) }}</span>
                 </div>
                 <p class="mt-2 text-xs" style="color:var(--moss-dark); opacity:.75;">This is a quote only — nothing is ordered or charged.</p>
             </div>
-
-            <a href="{{ route('nurseries.index') }}" class="mt-4 inline-block text-sm font-medium" style="color:var(--sage);">
-                ← Continue browsing
-            </a>
         </aside>
     </div>
 @endif
