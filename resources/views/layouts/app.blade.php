@@ -63,6 +63,37 @@
         .q-btn-primary:hover{ background:var(--moss-dark); }
         .q-btn-primary:active{ background:var(--moss-dark); transform:scale(.97); }
 
+        /* Secondary action — outlined, fills on hover, pulses on tap. */
+        .q-btn-outline{
+            border:1.5px solid var(--moss); color:var(--moss); background:transparent;
+            transition:background .15s ease, color .15s ease, transform .1s ease;
+        }
+        .q-btn-outline:hover{ background:var(--moss); color:#fff; }
+        .q-btn-outline:active{ transform:scale(.97); }
+
+        /* Action on a dark/tinted surface — light fill, deepens on hover. */
+        .q-btn-onmoss{
+            background:#fff; color:var(--moss);
+            transition:background .15s ease, transform .1s ease;
+        }
+        .q-btn-onmoss:hover{ background:var(--moss-tint); }
+        .q-btn-onmoss:active{ transform:scale(.97); }
+
+        /* Bag trigger pill (nav) — darkens on hover, scale-taps via .q-tap. */
+        .q-btn-bag{
+            background:var(--moss-tint); color:var(--moss-dark);
+            transition:background .15s ease, transform .1s ease;
+        }
+        .q-btn-bag:hover{ background:#BEE0C8; }
+
+        /* Destructive action — outlined in the bag's danger red, fills on hover. */
+        .q-btn-danger{
+            border:1.5px solid #B4483A; color:#B4483A; background:transparent;
+            transition:background .15s ease, color .15s ease, transform .1s ease;
+        }
+        .q-btn-danger:hover{ background:#B4483A; color:#fff; }
+        .q-btn-danger:active{ transform:scale(.97); }
+
         /* Pill chip — plant attributes (category, sunlight, water). */
         .q-chip{
             display:inline-flex; align-items:center; gap:.375rem;
@@ -111,6 +142,16 @@
             pointer-events:none;
         }
 
+        /* ── Toast: brief confirmation for add-to-bag forms submitted outside
+           the bag modal (nursery/plant pages) — fades in near the bottom of
+           the screen and back out, without interrupting the page. ── */
+        #fn-toast{
+            opacity:0; transform:translateY(8px);
+            transition:opacity .25s ease, transform .25s ease;
+            pointer-events:none;
+        }
+        #fn-toast.fn-toast-visible{ opacity:1; transform:translateY(0); }
+
         /* Decorative motion only — press feedback and cursor above stay on. */
         @media (prefers-reduced-motion: reduce){
             .fn-rise{ animation:none; opacity:1; transform:none; }
@@ -118,6 +159,7 @@
             .q-card:hover .q-photo img, .q-card--lift:hover .q-photo img{ transform:none; }
             #mobile-bag-bar{ transition:opacity .3s ease; }
             #mobile-bag-bar.q-bar-hidden{ transform:none; }
+            #fn-toast{ transition:opacity .25s ease; transform:none; }
         }
     </style>
 </head>
@@ -125,18 +167,20 @@
 
     {{-- ── Top nav ── --}}
     <header class="sticky top-0 z-30" style="background:var(--paper); border-bottom:1px solid var(--line);">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-2 sm:px-6">
             <a href="{{ route('home') }}" class="flex items-center gap-2">
                 <img src="{{ asset('images/floranepal_logo_only.png') }}" alt="" width="50" height="50" class="h-[50px] w-[50px]">
                 <span class="q-headline text-lg font-semibold" style="color:var(--moss);">FloraNepal</span>
             </a>
 
             <nav class="flex items-center gap-2 sm:gap-4">
+                {{-- Removed from the nav — "Browse nurseries" is still reachable from the home page CTA.
                 <a href="{{ route('nurseries.index') }}"
                    class="hidden text-sm font-medium transition-colors sm:block"
                    style="color:{{ request()->routeIs('nurseries.*') ? 'var(--moss)' : 'var(--ink-soft)' }};">
                     Browse nurseries
                 </a>
+                --}}
 
                 {{--
                     Opens the bag modal via JS (see fnOpenBagModal). The href
@@ -147,14 +191,13 @@
                 <a href="{{ route('bag.index') }}"
                    id="bag-trigger"
                    @unless (request()->routeIs('bag.index')) data-bag-modal-trigger @endunless
-                   class="q-tap flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
-                   style="background:var(--moss-tint); color:var(--moss-dark);">
+                   class="q-tap q-btn-bag flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                         <path d="M6 8h12l-1 12H7L6 8Z M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                     Bag
                     <span id="bag-badge"
-                          class="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold text-white {{ ($globalCartCount ?? 0) > 0 ? '' : 'hidden' }}"
+                          class="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-center text-xs font-semibold leading-none text-white {{ ($globalCartCount ?? 0) > 0 ? '' : 'hidden' }}"
                           style="background:var(--moss);">{{ $globalCartCount ?? 0 }}</span>
                 </a>
             </nav>
@@ -182,6 +225,14 @@
             </a>
         </div>
     @endunless
+
+    {{-- ── Toast: confirms add-to-bag submitted from outside the bag modal
+         (nursery/plant pages) — positioned above the mobile sticky bag bar
+         so the two never overlap. Content is set by fnShowToast() in JS. ── --}}
+    <div id="fn-toast"
+         class="fixed inset-x-0 z-50 mx-auto w-fit max-w-[90vw] rounded-full px-4 py-2.5 text-center text-sm font-semibold text-white bottom-24 sm:bottom-6"
+         style="background:var(--moss); box-shadow:0 8px 24px -6px rgba(1,45,29,0.35);"
+         role="status" aria-live="polite"></div>
 
     {{-- ── Bag modal — populated over AJAX from the /bag route (see BagController + bag/_content.blade.php) ── --}}
     <div id="bag-modal" class="fixed inset-0 z-40 hidden" aria-hidden="true">
@@ -327,6 +378,54 @@
                     fnSyncCartFromFragment(body);
                 })
                 .catch(() => {});
+        });
+
+        // ── In-page add-to-bag toast (nursery/plant pages, outside the modal) ──
+        // Forms marked data-bag-toast-form submit via fetch instead of a full
+        // page reload. The badge/mobile bar are updated from the server's own
+        // #bag-sync-data fragment (the same one BagController::store returns
+        // for any AJAX request) rather than from the submitted quantity, so
+        // there's no optimistic-guess drift if a request silently fails —
+        // the badge simply doesn't move until a request actually succeeds.
+        let fnToastTimer = null;
+
+        function fnShowToast(message) {
+            const toast = document.getElementById('fn-toast');
+            if (!toast) return;
+
+            toast.textContent = message;
+            toast.classList.add('fn-toast-visible');
+
+            clearTimeout(fnToastTimer);
+            fnToastTimer = setTimeout(() => toast.classList.remove('fn-toast-visible'), 2500);
+        }
+
+        document.addEventListener('submit', function (event) {
+            const form = event.target.closest('form[data-bag-toast-form]');
+            if (!form) return;
+
+            event.preventDefault();
+
+            const quantity = form.querySelector('input[name="quantity"]')?.value || '1';
+            const plantName = form.dataset.plantName || 'item';
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
+                body: new FormData(form),
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error('request failed');
+                    return response.text();
+                })
+                .then(html => {
+                    const fragment = new DOMParser().parseFromString(html, 'text/html');
+                    fnSyncCartFromFragment(fragment);
+                    fnShowToast('Added ' + quantity + ' ' + plantName + ' to your bag');
+                })
+                .catch(() => {
+                    fnShowToast("Couldn't add to bag — please try again.");
+                });
         });
     </script>
 </body>

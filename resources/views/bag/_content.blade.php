@@ -15,8 +15,10 @@
 @if ($cart->items->isEmpty())
     <p style="color:var(--ink-soft);">
         Your bag is empty.
-        <a href="{{ route('nurseries.index') }}" class="font-medium" style="color:var(--sage);">Browse nurseries</a>.
     </p>
+    <a href="{{ route('nurseries.index') }}" class="q-btn-primary mt-4 inline-block rounded-full px-6 py-2.5 text-sm font-semibold">
+        Browse nurseries
+    </a>
 @else
     <div class="flex flex-col gap-8">
         {{-- Items, grouped by nursery so a multi-nursery quote reads clearly. --}}
@@ -29,7 +31,7 @@
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21V11m0 0C12 6 8 3 4 4c0 4 2.5 7 8 7zm0 0c0-5 4-8 8-7-1 4-3 7-8 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             {{ $groupNursery->name }}
                         </h2>
-                        <a href="{{ route('nurseries.show', $groupNursery) }}" class="text-xs font-medium" style="color:var(--sage);">View nursery</a>
+                        <a href="{{ route('nurseries.show', $groupNursery) }}" class="q-btn-outline rounded-full px-3 py-1 text-xs font-semibold">View nursery</a>
                     </div>
 
                     <div class="flex flex-col gap-3">
@@ -53,7 +55,7 @@
                                             <form method="POST" action="{{ route('bag.items.destroy', $item) }}" data-bag-form>
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="shrink-0 text-xs font-medium" style="color:#B4483A;">Remove</button>
+                                                <button type="submit" class="q-btn-danger shrink-0 rounded-full px-3 py-1 text-xs font-semibold">Remove</button>
                                             </form>
                                         </div>
 
@@ -67,7 +69,7 @@
                                                            class="w-9 border-0 bg-transparent p-0 text-center text-sm focus:ring-0" style="color:var(--ink);">
                                                     <button type="button" onclick="fnAdjustQty(this,1)" class="px-2.5 py-1.5 text-sm font-medium" style="color:var(--ink-soft);" aria-label="Increase quantity">+</button>
                                                 </div>
-                                                <button type="submit" class="text-xs font-medium" style="color:var(--sage);">Update</button>
+                                                <button type="submit" class="q-btn-outline rounded-full px-3 py-1 text-xs font-semibold">Update</button>
                                             </form>
 
                                             <div class="text-right">

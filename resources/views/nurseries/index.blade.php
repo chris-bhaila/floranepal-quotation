@@ -51,7 +51,16 @@
                    style="animation-delay: {{ min($loop->index * 60, 600) }}ms">
                     {{-- Tinted header strip gives each nursery a bit of identity without needing uploaded imagery. --}}
                     <div class="flex items-center gap-3 px-5 py-5" style="background:var(--moss-tint);">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-sm" style="background:var(--surface); color:var(--moss);">
+                        @php $thumbPlant = $nursery->plants->first(); @endphp
+                        <span class="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm" style="background:var(--surface); color:var(--moss);">
+                            @if ($thumbPlant)
+                                {{-- Falls back to the leaf icon below on a broken/missing file, same as partials.plant-photo. --}}
+                                <img src="{{ asset('storage/plants/' . $thumbPlant->image) }}"
+                                     alt=""
+                                     loading="lazy"
+                                     class="absolute inset-0 h-full w-full object-cover"
+                                     onerror="this.remove();">
+                            @endif
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
                                 <path d="M12 21V11m0 0C12 6 8 3 4 4c0 4 2.5 7 8 7zm0 0c0-5 4-8 8-7-1 4-3 7-8 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>

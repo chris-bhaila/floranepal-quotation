@@ -89,7 +89,8 @@
                         </p>
 
                         {{-- Primary action, pinned to the bottom so cards of uneven text height stay aligned. --}}
-                        <form method="POST" action="{{ route('bag.items.store') }}" class="mt-3 flex items-center gap-2 pt-1">
+                        <form method="POST" action="{{ route('bag.items.store') }}" class="mt-3 flex items-center gap-2 pt-1"
+                              data-bag-toast-form data-plant-name="{{ $plant->name }}">
                             @csrf
                             <input type="hidden" name="plant_id" value="{{ $plant->id }}">
 

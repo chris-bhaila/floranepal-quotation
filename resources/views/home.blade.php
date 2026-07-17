@@ -23,8 +23,7 @@
             </a>
             <a href="{{ route('bag.index') }}"
                data-bag-modal-trigger
-               class="rounded-full px-7 py-3 text-sm font-semibold transition-colors"
-               style="border:1.5px solid var(--moss); color:var(--moss);">
+               class="q-btn-outline rounded-full px-7 py-3 text-sm font-semibold">
                 View your bag
             </a>
         </div>
@@ -32,17 +31,17 @@
 
     {{-- How it works --}}
     <div class="grid gap-6 border-y py-10 sm:grid-cols-3 sm:gap-8" style="border-color:var(--line);">
-        <div class="text-center sm:text-left">
+        <div class="fn-rise text-center sm:text-left" style="animation-delay: 90ms;">
             <span class="q-chip inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold">1</span>
             <h3 class="q-headline mt-3 text-lg font-semibold" style="color:var(--moss);">Browse nurseries</h3>
             <p class="mt-1.5 text-sm" style="color:var(--ink-soft);">Explore plants listed by local nurseries, with real prices and availability.</p>
         </div>
-        <div class="text-center sm:text-left">
+        <div class="fn-rise text-center sm:text-left" style="animation-delay: 180ms;">
             <span class="q-chip inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold">2</span>
             <h3 class="q-headline mt-3 text-lg font-semibold" style="color:var(--moss);">Add to your bag</h3>
             <p class="mt-1.5 text-sm" style="color:var(--ink-soft);">Pick quantities across as many nurseries as you like — it all lives in one bag.</p>
         </div>
-        <div class="text-center sm:text-left">
+        <div class="fn-rise text-center sm:text-left" style="animation-delay: 270ms;">
             <span class="q-chip inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold">3</span>
             <h3 class="q-headline mt-3 text-lg font-semibold" style="color:var(--moss);">Get your quote</h3>
             <p class="mt-1.5 text-sm" style="color:var(--ink-soft);">See an instant estimated total. Nothing is ordered or charged — it's just a quote.</p>
@@ -52,17 +51,22 @@
     {{-- Featured nurseries --}}
     @if ($featuredNurseries->isNotEmpty())
         <section class="py-12 sm:py-16">
-            <div class="mb-6 flex items-end justify-between">
+            <div class="fn-rise mb-6 flex items-end justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wide" style="color:var(--sage);">Featured</p>
                     <h2 class="q-headline text-2xl font-semibold sm:text-3xl" style="color:var(--moss);">Popular nurseries</h2>
                 </div>
-                <a href="{{ route('nurseries.index') }}" class="text-sm font-medium" style="color:var(--sage);">View all →</a>
+                <a href="{{ route('nurseries.index') }}"
+                   class="q-btn-outline shrink-0 rounded-full px-5 py-2 text-sm font-semibold">
+                    View all →
+                </a>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 @foreach ($featuredNurseries as $nursery)
-                    <a href="{{ route('nurseries.show', $nursery) }}" class="q-card block overflow-hidden">
+                    <a href="{{ route('nurseries.show', $nursery) }}"
+                       class="q-card fn-rise block overflow-hidden"
+                       style="animation-delay: {{ min($loop->index * 60, 600) }}ms">
                         <div class="flex items-center gap-3 px-5 py-5" style="background:var(--moss-tint);">
                             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-sm" style="background:var(--surface); color:var(--moss);">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -93,14 +97,14 @@
     {{-- Trending plants --}}
     @if ($trendingPlants->isNotEmpty())
         <section class="py-12 sm:py-16">
-            <div class="mb-6">
+            <div class="fn-rise mb-6">
                 <p class="text-xs font-semibold uppercase tracking-wide" style="color:var(--sage);">Fresh listings</p>
                 <h2 class="q-headline text-2xl font-semibold sm:text-3xl" style="color:var(--moss);">Newest plants</h2>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 @foreach ($trendingPlants as $plant)
-                    <div class="q-card flex flex-col overflow-hidden">
+                    <div class="q-card fn-rise flex flex-col overflow-hidden" style="animation-delay: {{ min($loop->index * 60, 600) }}ms">
                         <a href="{{ route('plants.show', $plant) }}" class="block">
                             @include('partials.plant-photo', ['plant' => $plant, 'wrapClass' => 'aspect-[4/3]', 'iconSize' => 44])
                         </a>
@@ -119,7 +123,8 @@
                                 @endif
                             </p>
 
-                            <form method="POST" action="{{ route('bag.items.store') }}" class="mt-3 flex items-center gap-2 pt-1">
+                            <form method="POST" action="{{ route('bag.items.store') }}" class="mt-3 flex items-center gap-2 pt-1"
+                                  data-bag-toast-form data-plant-name="{{ $plant->name }}">
                                 @csrf
                                 <input type="hidden" name="plant_id" value="{{ $plant->id }}">
                                 <input type="hidden" name="quantity" value="1">
@@ -135,7 +140,7 @@
     @endif
 
     {{-- Closing CTA --}}
-    <section class="my-4 overflow-hidden rounded-[1.75rem] px-8 py-14 text-center sm:my-8 sm:px-16"
+    <section class="fn-rise my-4 overflow-hidden rounded-[1.75rem] px-8 py-14 text-center sm:my-8 sm:px-16"
               style="background:linear-gradient(135deg, var(--moss) 0%, var(--moss-dark) 100%);">
         <h2 class="q-headline mx-auto max-w-xl text-2xl font-semibold text-white sm:text-3xl">
             Ready to find your next plant?
@@ -144,8 +149,7 @@
             Start browsing nurseries near you and build your quote today.
         </p>
         <a href="{{ route('nurseries.index') }}"
-           class="mt-7 inline-block rounded-full px-8 py-3 text-sm font-semibold transition-transform active:scale-95"
-           style="background:#fff; color:var(--moss);">
+           class="q-btn-onmoss mt-7 inline-block rounded-full px-8 py-3 text-sm font-semibold">
             Browse nurseries
         </a>
     </section>

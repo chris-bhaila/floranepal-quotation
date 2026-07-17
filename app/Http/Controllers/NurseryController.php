@@ -15,6 +15,10 @@ class NurseryController extends Controller
         $search = trim((string) $request->query('q', ''));
 
         $nurseries = Nursery::withCount('plants')
+            // Thumbnail source for the listing card — only the first plant
+            // that actually has an image, so the view can fall back to the
+            // icon placeholder without checking every plant per nursery.
+            ->with(['plants' => fn ($query) => $query->whereNotNull('image')->orderBy('id')->limit(1)])
             ->whereNotNull('user_id')
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {

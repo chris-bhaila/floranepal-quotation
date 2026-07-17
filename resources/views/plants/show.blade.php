@@ -67,7 +67,8 @@
                     @endif
                 </p>
 
-                <form method="POST" action="{{ route('bag.items.store') }}" class="mt-6">
+                <form method="POST" action="{{ route('bag.items.store') }}" class="mt-6"
+                      data-bag-toast-form data-plant-name="{{ $plant->name }}">
                     @csrf
                     <input type="hidden" name="plant_id" value="{{ $plant->id }}">
 
