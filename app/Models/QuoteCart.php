@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class QuoteCart extends Model
 {
-    protected $fillable = ['token'];
+    protected $fillable = ['user_id'];
 
     public function items(): HasMany
     {

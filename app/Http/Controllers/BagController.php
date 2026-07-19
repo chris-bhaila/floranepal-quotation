@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\QuoteCart;
 use App\Models\QuoteCartItem;
+use App\Models\QuoteInquiry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class BagController extends Controller
@@ -66,14 +68,52 @@ class BagController extends Controller
         return $this->respond($request, $this->cart($request), 'Removed from your bag.');
     }
 
+    public function send(Request $request): View
+    {
+        $cart = $this->cart($request);
+        $cart->load('items.plant.nursery');
+
+        abort_if($cart->items->isEmpty(), 400, 'Your bag is empty.');
+
+        $inquiries = DB::transaction(function () use ($request, $cart) {
+            $inquiries = $cart->items
+                ->groupBy('plant.nursery_id')
+                ->map(function ($items, $nurseryId) use ($request) {
+                    $inquiry = QuoteInquiry::create([
+                        'user_id' => $request->user()->id,
+                        'nursery_id' => $nurseryId,
+                    ]);
+
+                    foreach ($items as $item) {
+                        $inquiry->items()->create([
+                            'plant_id' => $item->plant_id,
+                            'quantity' => $item->quantity,
+                            'price_at_send' => $item->plant->effective_price,
+                        ]);
+                    }
+
+                    return $inquiry;
+                })
+                ->values();
+
+            $cart->items()->delete();
+
+            return $inquiries;
+        });
+
+        $inquiries->load('nursery', 'items.plant');
+
+        return view('bag.sent', ['inquiries' => $inquiries]);
+    }
+
     private function cart(Request $request): QuoteCart
     {
         return $request->attributes->get('quoteCart');
     }
 
     /**
-     * Cart items have no user to check against, so ownership is verified by
-     * matching the item's cart to the cart resolved from this visitor's cookie.
+     * Cart items aren't tied to a policy/gate, so ownership is verified by
+     * matching the item's cart to the cart resolved for the signed-in user.
      */
     private function authorizeItem(Request $request, QuoteCartItem $item): void
     {

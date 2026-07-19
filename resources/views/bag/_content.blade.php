@@ -101,7 +101,14 @@
                     <span class="text-sm font-medium" style="color:var(--moss-dark);">Estimated total</span>
                     <span class="fn-flash q-headline text-2xl font-semibold" style="color:var(--moss-dark);">NPR {{ number_format($cart->total(), 2) }}</span>
                 </div>
-                <p class="mt-2 text-xs" style="color:var(--moss-dark); opacity:.75;">This is a quote only — nothing is ordered or charged.</p>
+                <p class="mt-2 text-xs" style="color:var(--moss-dark); opacity:.75;">This is a request only — nothing is ordered or charged.</p>
+
+                <form method="POST" action="{{ route('bag.send') }}" class="mt-4">
+                    @csrf
+                    <button type="submit" class="q-btn-primary w-full rounded-full px-6 py-3 text-sm font-semibold">
+                        Send inquiry to seller{{ $cart->items->pluck('plant.nursery_id')->unique()->count() > 1 ? 's' : '' }}
+                    </button>
+                </form>
             </div>
         </aside>
     </div>

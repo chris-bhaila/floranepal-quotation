@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Separate OAuth app/credentials from whatever a.floranepal.com uses —
+    // this project's customer-facing login must not share a client with the
+    // seller/admin side.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
 ];

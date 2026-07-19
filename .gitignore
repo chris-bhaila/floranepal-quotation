@@ -26,3 +26,8 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /.claude
+
+# Local-development-only login bypass — never committed, inert without it.
+/routes/dev.php
+/app/Http/Controllers/DevLoginController.php
+/resources/views/dev-login.blade.php
