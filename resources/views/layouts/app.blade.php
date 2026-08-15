@@ -51,6 +51,37 @@
                           class="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-center text-xs font-semibold leading-none text-white {{ ($globalCartCount ?? 0) > 0 ? '' : 'hidden' }}"
                           style="background:var(--moss);">{{ $globalCartCount ?? 0 }}</span>
                 </a>
+
+                @auth
+                    {{-- Account menu — click-toggled panel, closed by an outside
+                         click/Escape via the same listener pattern used for the
+                         bag modal below. --}}
+                    <div class="relative">
+                        <button type="button" id="account-menu-trigger" aria-haspopup="true" aria-expanded="false"
+                                class="q-tap flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 sm:pr-3"
+                                style="border:1px solid var(--line);">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold" style="background:var(--moss-tint); color:var(--moss-dark);">
+                                {{ Str::substr(auth()->user()->name, 0, 1) }}
+                            </span>
+                            <span class="hidden max-w-[8rem] truncate text-sm font-medium sm:block" style="color:var(--ink);">
+                                {{ auth()->user()->name }}
+                            </span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="color:var(--ink-soft);">
+                                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+
+                        <div id="account-menu" class="q-card absolute right-0 top-full z-20 mt-2 hidden w-52 overflow-hidden py-1.5">
+                            <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm" style="color:var(--ink);">Profile</a>
+                            <a href="{{ route('inquiries.index') }}" class="block px-4 py-2 text-sm" style="color:var(--ink);">My inquiries</a>
+                            <div class="my-1 border-t" style="border-color:var(--line);"></div>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="block w-full px-4 py-2 text-left text-sm" style="color:#B4483A;">Log out</button>
+                            </form>
+                        </div>
+                    </div>
+                @endauth
             </nav>
         </div>
     </header>
@@ -205,7 +236,39 @@
         });
 
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') fnCloseBagModal();
+            if (event.key === 'Escape') {
+                fnCloseBagModal();
+                fnCloseAccountMenu();
+            }
+        });
+
+        // ── Account menu — same click-to-toggle / outside-click-to-close
+        // pattern as the bag modal above, kept in its own small handler
+        // since it's a plain dropdown rather than a full modal. ──
+        function fnCloseAccountMenu() {
+            const menu = document.getElementById('account-menu');
+            const trigger = document.getElementById('account-menu-trigger');
+            if (!menu || menu.classList.contains('hidden')) return;
+
+            menu.classList.add('hidden');
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', function (event) {
+            const trigger = event.target.closest('#account-menu-trigger');
+            const menu = document.getElementById('account-menu');
+            if (!menu) return;
+
+            if (trigger) {
+                const isOpen = !menu.classList.contains('hidden');
+                menu.classList.toggle('hidden', isOpen);
+                trigger.setAttribute('aria-expanded', String(!isOpen));
+                return;
+            }
+
+            if (!event.target.closest('#account-menu')) {
+                fnCloseAccountMenu();
+            }
         });
 
         // Item add/update/remove forms inside the modal are submitted over

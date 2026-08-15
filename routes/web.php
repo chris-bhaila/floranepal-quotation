@@ -3,6 +3,7 @@
 use App\Http\Controllers\BagController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\NurseryController;
 use App\Http\Controllers\PlantController;
 use App\Http\Controllers\ProfileController;
@@ -29,4 +30,9 @@ Route::middleware(['auth', 'profile.complete'])->group(function () {
     Route::patch('/bag/items/{item}', [BagController::class, 'update'])->name('bag.items.update');
     Route::delete('/bag/items/{item}', [BagController::class, 'destroy'])->name('bag.items.destroy');
     Route::post('/bag/send', [BagController::class, 'send'])->name('bag.send');
+
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profile', [ProfileController::class, 'save'])->name('profile.update');
+
+    Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
 });
