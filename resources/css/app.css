@@ -7,3 +7,29 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* ── FloraNepal shared tokens (additive; same set lives in the seller app).
+   Existing --font-sans above and the partials/design-tokens CSS variables are
+   untouched (the frozen login page uses them); views adopt these in group 3. ── */
+@theme {
+    --color-brand-50:  #EEF7F1;
+    --color-brand-100: #CEE9D3;
+    --color-brand-500: #16714B;
+    --color-brand-600: #0E6C4A;
+    --color-brand-700: #274E3D;
+    --color-brand-900: #012D1D;
+
+    --color-paper:    #F8F9FA;
+    --color-ink:      #191C1D;
+    --color-ink-soft: #414844;
+    --color-line:     #E1E3E4;
+
+    --color-status-pending:       #9A3412;  --color-status-pending-bg:   #FFEDD5;
+    --color-status-contacted:     #166534;  --color-status-contacted-bg: #DCFCE7;
+    --color-status-canceled:      #B91C1C;  --color-status-canceled-bg:  #FEE2E2;
+    --color-status-request:       #5B21B6;  --color-status-request-bg:   #EDE9FE;
+
+    --font-brand: 'Plus Jakarta Sans', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
+    --radius-card: 1.25rem;
+    --spacing-touch: 2.75rem;
+}

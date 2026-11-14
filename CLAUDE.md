@@ -55,6 +55,16 @@ The test database is in-memory SQLite (`phpunit.xml`). Because there are no migr
 
 **Ownership checks without users:** since bag items aren't tied to an account, `BagController::authorizeItem()` verifies ownership by comparing `$item->quote_cart_id` against the cart resolved from the current visitor's cookie (404s on mismatch), not via policies/gates.
 
+## Inquiries and cancellation requests
+
+`InquiryController` serves `/inquiries` (the customer's sent quotes; there is no separate detail page — each card shows the nursery, items, indicative total and status) and `POST /inquiries/{inquiry}/cancellation-request`.
+
+**The buyer app may only REQUEST a cancellation.** The one write it makes to `quote_inquiries` after sending is `cancel_requested_at = now()` (Eloquent also bumps `updated_at`). It must never change `status`, `canceled_at`, `contacted_at` or any other inquiry column — the seller app owns all status transitions (pending → contacted/canceled, approve/decline of cancellation requests). Rules, enforced in `requestCancellation` inside `DB::transaction` + `lockForUpdate`:
+- Only the owning customer: the inquiry is looked up with `where('user_id', <logged-in customer id>)`, so anyone else's is a 404 (`user_id` is the customer id; the column was deliberately not renamed).
+- Allowed only when `QuoteInquiry::canRequestCancellation()` — status is pending or contacted AND `cancel_requested_at` is null. Otherwise nothing changes and the customer sees a friendly message. If the seller declines, the seller app clears `cancel_requested_at` and the customer may request again.
+- The list shows the status badge (pending orange, contacted green, canceled red — same hues as the seller app) and "Cancellation requested, waiting for the nursery" while a request is open (`hasOpenCancellationRequest()`).
+- Inquiry items display `plant_name` (a send-time snapshot), never `plant->name`: there is no FK, so the plant — or the nursery — may have been deleted.
+
 ## Frontend
 
 Tailwind CSS v4 (via `@tailwindcss/vite`) + Vite, no JS framework — views are server-rendered Blade under `resources/views/`, with `bag/_content.blade.php` as the one fragment reused for both full-page and AJAX rendering (see above).

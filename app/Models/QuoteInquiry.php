@@ -47,4 +47,27 @@ class QuoteInquiry extends Model
     {
         return $this->hasMany(QuoteInquiryItem::class);
     }
+
+    /**
+     * The buyer may only REQUEST a cancellation (set cancel_requested_at); the
+     * seller app owns every status change. Allowed while the quote is still
+     * live and no request is already waiting — if the seller declines, the
+     * field is cleared and this becomes true again.
+     */
+    public function canRequestCancellation(): bool
+    {
+        return in_array($this->status, [QuoteInquiryStatus::Pending, QuoteInquiryStatus::Contacted], true)
+            && $this->cancel_requested_at === null;
+    }
+
+    public function hasOpenCancellationRequest(): bool
+    {
+        return $this->cancel_requested_at !== null && $this->status !== QuoteInquiryStatus::Canceled;
+    }
+
+    /** Sum of quantity × price_at_send — indicative only, prices are snapshots. */
+    public function indicativeTotal(): float
+    {
+        return (float) $this->items->sum(fn ($item) => $item->quantity * (float) $item->price_at_send);
+    }
 }

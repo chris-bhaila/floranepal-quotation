@@ -35,4 +35,5 @@ Route::middleware(['auth', 'profile.complete'])->group(function () {
     Route::put('/profile', [ProfileController::class, 'save'])->name('profile.update');
 
     Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
+    Route::post('/inquiries/{inquiry}/cancellation-request', [InquiryController::class, 'requestCancellation'])->whereNumber('inquiry')->name('inquiries.cancellation.store');
 });
