@@ -36,12 +36,24 @@ class BagController extends Controller
 
         $cart = $this->cart($request);
 
-        $item = QuoteCartItem::firstOrNew([
-            'quote_cart_id' => $cart->id,
-            'plant_id' => $data['plant_id'],
-        ]);
-        $item->quantity = ($item->exists ? $item->quantity : 0) + $data['quantity'];
-        $item->save();
+        // One row per (cart, plant): adding a plant already in the bag bumps
+        // its quantity. Locked so a double-click can't trip the unique index.
+        DB::transaction(function () use ($cart, $data) {
+            $item = QuoteCartItem::where('quote_cart_id', $cart->id)
+                ->where('plant_id', $data['plant_id'])
+                ->lockForUpdate()
+                ->first();
+
+            if ($item) {
+                $item->increment('quantity', $data['quantity']);
+            } else {
+                QuoteCartItem::create([
+                    'quote_cart_id' => $cart->id,
+                    'plant_id' => $data['plant_id'],
+                    'quantity' => $data['quantity'],
+                ]);
+            }
+        });
 
         return $this->respond($request, $cart, 'Added to your bag.');
     }
@@ -75,18 +87,25 @@ class BagController extends Controller
 
         abort_if($cart->items->isEmpty(), 400, 'Your bag is empty.');
 
-        $inquiries = DB::transaction(function () use ($request, $cart) {
+        $user = $request->user();
+
+        $inquiries = DB::transaction(function () use ($user, $cart) {
             $inquiries = $cart->items
                 ->groupBy('plant.nursery_id')
-                ->map(function ($items, $nurseryId) use ($request) {
+                ->map(function ($items, $nurseryId) use ($user) {
                     $inquiry = QuoteInquiry::create([
-                        'user_id' => $request->user()->id,
+                        'user_id' => $user->id,
                         'nursery_id' => $nurseryId,
+                        'customer_name' => $user->name,
+                        'customer_phone' => $user->phone,
+                        'customer_email' => $user->email,
+                        'customer_address' => $user->address,
                     ]);
 
                     foreach ($items as $item) {
                         $inquiry->items()->create([
                             'plant_id' => $item->plant_id,
+                            'plant_name' => $item->plant->name,
                             'quantity' => $item->quantity,
                             'price_at_send' => $item->plant->effective_price,
                         ]);

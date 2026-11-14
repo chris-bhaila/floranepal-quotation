@@ -31,3 +31,7 @@ Thumbs.db
 /routes/dev.php
 /app/Http/Controllers/DevLoginController.php
 /resources/views/dev-login.blade.php
+
+# Local DB dumps / schema exports — never commit
+*.sql
+schema.txt

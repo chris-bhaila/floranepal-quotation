@@ -24,7 +24,7 @@
                             <h2 class="q-headline text-lg font-semibold" style="color:var(--moss);">{{ $inquiry->nursery->name }}</h2>
                             <p class="text-xs" style="color:var(--ink-soft);">Sent {{ $inquiry->created_at->format('M j, Y \a\t g:i A') }}</p>
                         </div>
-                        <span class="q-chip px-3 py-1 text-xs capitalize">{{ $inquiry->status }}</span>
+                        <span class="q-chip px-3 py-1 text-xs capitalize">{{ $inquiry->status->value }}</span>
                     </div>
 
                     <ul class="flex flex-col gap-2.5">

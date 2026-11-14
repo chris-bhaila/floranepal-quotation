@@ -9,7 +9,7 @@ A standalone Laravel 13 app that lets anonymous visitors browse nurseries/plants
 ## Commands
 
 ```bash
-# Install & first-time setup (creates .env, generates key, migrates, builds assets)
+# Install & first-time setup (creates .env, generates key, builds assets — do NOT migrate; see below)
 composer run setup
 
 # Local dev — runs php artisan serve + queue:listen + pail (log tailing) + vite, concurrently
@@ -32,14 +32,16 @@ npm run dev      # Vite dev server
 npm run build    # Production asset build
 ```
 
-The test database is in-memory SQLite (`phpunit.xml`), separate from `database/database.sqlite` used in local dev.
+The test database is in-memory SQLite (`phpunit.xml`). Because there are no migrations here, `tests/TestCase.php` builds the schema from `tests/Support/TestSchema.php`. `SchemaDriftTest` compares it to the seller repo's quote_* migrations (found at `../floranepal` or `FLORANEPAL_SELLER_PATH`) and fails on any difference, or if the seller repo is missing; set `SKIP_SCHEMA_DRIFT=1` to skip. When the seller's quote_* schema changes, update `TestSchema` to match.
+
+**Deploy order: seller first (`php artisan migrate` in the seller app), then buyer.** Never run `migrate` from this app. Before launch the shared DB is rebuilt with `migrate:fresh` from the seller repo, not migrated in place.
 
 ## Architecture
 
 **Two data domains, deliberately kept apart:**
 
 - `App\Models\Nursery` and `App\Models\Plant` are **read-only** mappings onto tables owned by the separate, pre-existing FloraNepal application (`nurseries`, `plants`). There are no migrations for these tables in this repo and none should ever be added — this app must never write to or alter their schema. `Plant` exposes an `effective_price` accessor (offer price wins over selling price if set).
-- `QuoteCart` / `QuoteCartItem` are this app's own tables (see `database/migrations/2026_07_15_*`). `quote_cart_items.plant_id` deliberately has no foreign key constraint to `plants`, again to avoid coupling to the other app's schema.
+- `QuoteCart` / `QuoteCartItem` / `QuoteInquiry` / `QuoteInquiryItem` / `User` (`quote_customers`) are this app's own models, but **the seller app owns every migration** (this app has none — never add one; `database/migrations/` is intentionally empty). Schema lives in `../floranepal/database/migrations/*quote_*`. `quote_cart_items.plant_id` deliberately has no foreign key constraint to `plants`, again to avoid coupling to the other app's schema.
 
 **No authentication / no accounts.** There is a `User` model and Laravel's default auth scaffolding is present, but nothing in `routes/web.php` uses it. Instead, `App\Http\Middleware\ResolveQuoteCart` (registered globally on the `web` group in `bootstrap/app.php`) resolves each visitor's `QuoteCart` from a long-lived (~2 year) `quote_cart_token` cookie, creating one if absent, and stashes it on `$request->attributes->get('quoteCart')`. Losing the cookie loses the cart — this is an accepted tradeoff for zero-signup-friction anonymous use, not a bug to "fix" by adding accounts.
 
