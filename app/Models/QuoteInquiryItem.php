@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class QuoteInquiryItem extends Model
 {
-    protected $fillable = ['quote_inquiry_id', 'plant_id', 'quantity', 'price_at_send'];
+    protected $fillable = ['quote_inquiry_id', 'plant_id', 'plant_name', 'quantity', 'price_at_send'];
 
     public function inquiry(): BelongsTo
     {
